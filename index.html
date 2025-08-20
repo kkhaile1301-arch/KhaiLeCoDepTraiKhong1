@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Khải Lê Có Đẹp trai không?</title>
+  <style>
+    :root{
+      --bg1:#0f172a; /* slate-900 */
+      --bg2:#1e293b; /* slate-800 */
+      --card:#0b1220cc; /* glass */
+      --accent:#22d3ee; /* cyan-400 */
+      --accent2:#f472b6; /* pink-400 */
+      --text:#e2e8f0; /* slate-200 */
+      --muted:#94a3b8; /* slate-400 */
+      --yes:#22c55e; /* green-500 */
+      --no:#ef4444; /* red-500 */
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial; color:var(--text);
+      background: radial-gradient(1200px 800px at 15% 10%, #0ea5e9 0%, rgba(14,165,233,0) 60%),
+                  radial-gradient(900px 700px at 85% 90%, #a855f7 0%, rgba(168,85,247,0) 60%),
+                  linear-gradient(135deg, var(--bg1), var(--bg2));
+      display:flex; align-items:center; justify-content:center; padding:24px;
+    }
+    .wrap{width:min(980px,100%);}
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      border:1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+      border-radius:24px; padding:28px; box-shadow:0 20px 60px rgba(0,0,0,.35);
+    }
+    .title{font-weight:800; font-size:clamp(24px,3.2vw,40px); letter-spacing:.3px; margin:0 0 10px}
+    .subtitle{margin:0 0 22px; color:var(--muted)}
+    .grid{display:grid; grid-template-columns:1fr; gap:18px}
+    @media (min-width:700px){.grid{grid-template-columns:1fr 1fr}}
+
+    .option{
+      position:relative; border-radius:20px; padding:20px; cursor:pointer; user-select:none; overflow:hidden;
+      border:1px solid rgba(255,255,255,0.12);
+      transition: transform .12s ease, box-shadow .2s ease, border-color .2s ease;
+      background:rgba(255,255,255,0.03);
+    }
+    .option:hover{ transform:translateY(-2px); box-shadow:0 16px 40px rgba(0,0,0,.35); border-color:rgba(255,255,255,0.2)}
+    .option.active{ outline:2px solid var(--accent); box-shadow:0 0 0 6px rgba(34,211,238,0.2) inset}
+
+    .row{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+    .label{font-size:clamp(18px,2.2vw,22px); font-weight:700}
+    .chip{font-size:12px; color:var(--muted); border:1px solid rgba(255,255,255,0.14); padding:6px 10px; border-radius:999px}
+
+    .bar{height:12px; width:100%; background:rgba(255,255,255,0.08); border-radius:999px; overflow:hidden; margin-top:14px;}
+    .bar > span{display:block; height:100%; width:0}
+    .bar.yes > span{background: linear-gradient(90deg, #16a34a, var(--yes))}
+    .bar.no  > span{background: linear-gradient(90deg, #dc2626, var(--no))}
+
+    .stats{display:flex; justify-content:space-between; margin-top:10px; color:var(--muted); font-size:14px}
+    .footer{margin-top:20px; display:flex; align-items:center; gap:12px; color:var(--muted)}
+    .btn-reset{background:transparent; color:var(--muted); border:1px dashed rgba(255,255,255,0.2); padding:8px 12px; border-radius:10px; cursor:pointer}
+    .btn-reset:hover{border-color:rgba(255,255,255,0.35); color:#fff}
+
+    .hint{font-size:12px; opacity:.9}
+    .tiny{font-size:12px; color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="region" aria-labelledby="q">
+      <h1 class="title" id="q">Khải Lê Có Đẹp trai không?</h1>
+      <p class="subtitle">Chọn một bên để bình chọn. Kết quả hiển thị theo phần trăm (cục bộ trên trình duyệt của bạn).</p>
+
+      <div class="grid" aria-live="polite">
+        <!-- YES -->
+        <div class="option" id="opt-yes" tabindex="0" role="button" aria-pressed="false" aria-label="Chọn: Có, đẹp trai">
+          <div class="row">
+            <div class="label">Có 😎</div>
+            <div class="chip"><span id="yes-count">0</span> phiếu</div>
+          </div>
+          <div class="bar yes" aria-hidden="true"><span id="yes-bar"></span></div>
+          <div class="stats"><span class="tiny">Tỉ lệ</span><strong id="yes-pct">0%</strong></div>
+        </div>
+
+        <!-- NO -->
+        <div class="option" id="opt-no" tabindex="0" role="button" aria-pressed="false" aria-label="Chọn: Không, không đẹp trai">
+          <div class="row">
+            <div class="label">Không 🙃</div>
+            <div class="chip"><span id="no-count">0</span> phiếu</div>
+          </div>
+          <div class="bar no" aria-hidden="true"><span id="no-bar"></span></div>
+          <div class="stats"><span class="tiny">Tỉ lệ</span><strong id="no-pct">0%</strong></div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <button class="btn-reset" id="reset">Đặt lại (reset) để test</button>
+        <span class="hint">Mẹo: bạn có thể đổi lựa chọn, kết quả sẽ cập nhật ngay.</span>
+      </div>
+      <p class="tiny">* Dữ liệu lưu bằng <code>localStorage</code> và chỉ hiển thị trên máy của bạn (không có máy chủ).</p>
+    </div>
+  </div>
+
+  <script>
+    const YES_KEY = 'handsomeYes';
+    const NO_KEY  = 'handsomeNo';
+    const CHOICE_KEY = 'handsomeChoice';
+
+    // Helpers
+    const $ = (sel)=>document.querySelector(sel);
+    const yesCountEl = $('#yes-count');
+    const noCountEl  = $('#no-count');
+    const yesPctEl   = $('#yes-pct');
+    const noPctEl    = $('#no-pct');
+    const yesBar     = $('#yes-bar');
+    const noBar      = $('#no-bar');
+    const optYes     = $('#opt-yes');
+    const optNo      = $('#opt-no');
+    const resetBtn   = $('#reset');
+
+    function getCount(key){ return parseInt(localStorage.getItem(key) || '0',10); }
+    function setCount(key,val){ localStorage.setItem(key, String(Math.max(0, val|0))); }
+
+    function render(){
+      const y = getCount(YES_KEY);
+      const n = getCount(NO_KEY);
+      const total = y + n;
+      const yp = total? Math.round((y/total)*100) : 0;
+      const np = total? Math.round((n/total)*100) : 0;
+
+      yesCountEl.textContent = y;
+      noCountEl.textContent  = n;
+      yesPctEl.textContent   = yp + '%';
+      noPctEl.textContent    = np + '%';
+      yesBar.style.width = yp + '%';
+      noBar.style.width  = np + '%';
+
+      const choice = localStorage.getItem(CHOICE_KEY);
+      optYes.classList.toggle('active', choice === 'yes');
+      optNo.classList.toggle('active', choice === 'no');
+      optYes.setAttribute('aria-pressed', choice === 'yes');
+      optNo.setAttribute('aria-pressed', choice === 'no');
+    }
+
+    function vote(choice){
+      const prev = localStorage.getItem(CHOICE_KEY);
+      let y = getCount(YES_KEY);
+      let n = getCount(NO_KEY);
+
+      if(prev === choice){
+        return render();
+      }
+
+      if(prev === 'yes' && y>0) y--;
+      if(prev === 'no'  && n>0) n--;
+
+      if(choice === 'yes') y++;
+      if(choice === 'no')  n++;
+
+      setCount(YES_KEY, y);
+      setCount(NO_KEY, n);
+      localStorage.setItem(CHOICE_KEY, choice);
+      render();
+    }
+
+    // Init defaults với số phiếu 520 và 0 nếu chưa có dữ liệu
+    if(localStorage.getItem(YES_KEY) === null) setCount(YES_KEY, 520);
+    if(localStorage.getItem(NO_KEY)  === null) setCount(NO_KEY, 0);
+
+    // Wire events
+    optYes.addEventListener('click', ()=>vote('yes'));
+    optNo .addEventListener('click', ()=>vote('no'));
+    optYes.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); vote('yes'); }});
+    optNo .addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); vote('no'); }});
+    resetBtn.addEventListener('click', ()=>{
+      localStorage.removeItem(CHOICE_KEY);
+      setCount(YES_KEY,520); 
+      setCount(NO_KEY,0); 
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
